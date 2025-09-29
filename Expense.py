@@ -29,3 +29,18 @@ def view_expenses():
     print("\n -----All Expenses-----")
     for exp in expenses.find().sort()("date", -1):
         print(f"{exp['date'].strftime('%y-%m-%d %h:%M')} | {exp['category']} | {exp['amount']} |{exp.get('note', '')}")
+
+def monthly_summary():
+    pipeline = [
+        {
+            "group":{
+                "_id": "$category",
+                "total": {"$sum": "$amount"}
+            }
+        }
+    ]
+
+    print ("\n  --- Monthly Summary ----")
+    for result in expenses.aggregate (pipeline):
+        print(f"{result['_id']}: ${result['total']}")
+        
